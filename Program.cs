@@ -1,4 +1,5 @@
-﻿using System;
+﻿using MathSim23.Game;
+using System;
 /*
  * Vivek Sharma
  * March 2023
@@ -25,14 +26,14 @@ namespace MathSim23
                 #region Game Specific Changes
                 //TODO need to change Classes name from Game related Classes
                 bool randomLogRequired = false;
-                CustomServerDI dep = new CustomServerDI();
+                SugarRushServerDI dep = new SugarRushServerDI();
                 RandomLogManager rndManager = null;
                 if (randomLogRequired)
                 {
                     rndManager = new RandomLogManager(dep);
                     rndManager.Initialization();
                 }
-                LineServer server = new LineServer(dep);
+                SugarRushServer server = new SugarRushServer(dep);
                 //  WaysServer server = new WaysServer(dep);
                 // ScatterPaysServer server = new ScatterPaysServer(dep);
 

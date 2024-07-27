@@ -169,7 +169,7 @@ namespace MathSim23
         protected int capLimit = 10000, capHit = 0;
         protected bool isCapHit = false;
         protected double singleSpinWin = 0, singleSpinWin_WoCap = 0, singleFSWins = 0, singleFSWinsWoCap = 0;
-        private PayoutDataHelper payoutDataHelper;
+        protected PayoutDataHelper payoutDataHelper;
 
         /** Buy Feature Variables**/
         protected bool isBuyFeatureOn = false;
@@ -856,7 +856,7 @@ namespace MathSim23
             if (randomLogRequired)
             {
                 dep.PUSH_CURRENT_WIN(totalWin);
-                dep.ON_NEW_ROUND();
+                dep.ON_NEW_ROUND(false);
             }
         }
         /*

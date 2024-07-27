@@ -145,7 +145,7 @@ namespace MathSim23
             StartNewRound();
         }
 
-        private void OnNewRound()
+        private void OnNewRound(bool isTumble)
         {
             if (gameSession == null)
             {
