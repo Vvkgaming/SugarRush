@@ -25,7 +25,7 @@ namespace MathSim23
             {
                 #region Game Specific Changes
                 //TODO need to change Classes name from Game related Classes
-                bool randomLogRequired = false;
+                bool randomLogRequired = true;
                 SugarRushServerDI dep = new SugarRushServerDI();
                 RandomLogManager rndManager = null;
                 if (randomLogRequired)

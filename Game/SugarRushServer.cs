@@ -1,7 +1,8 @@
 ﻿
 
-using System.Collections.Generic;
 using System;
+using System.Collections.Generic;
+using Excel = Microsoft.Office.Interop.Excel;
 
 namespace MathSim23.Game
 {
@@ -10,10 +11,67 @@ namespace MathSim23.Game
         protected SugarRushServerDI dep;
         protected List<List<int>> symbolWeights = new List<List<int>>();
         protected List<List<int>> stackSizeWeights = new List<List<int>>();
-        protected List<int> symbolsValues = new List<int>() { 3, 4, 5, 6, 7, 8, 9, 1 };
+        protected List<int> initialFreeSpins = new List<int>();
         public SugarRushServer(SugarRushServerDI dep) : base(dep)
         {
             this.dep = dep;
+        }
+
+        public override void ParseXLSX()
+        {
+            base.ParseXLSX();
+            Excel.Application xlApp = (Excel.Application)System.Runtime.InteropServices.Marshal.GetActiveObject("Excel.Application");
+            Excel._Workbook xlFile = null;
+            try
+            {
+                xlFile = xlApp.Workbooks[dep.XLFILENAME];
+            }
+            catch (System.Runtime.InteropServices.COMException e)
+            {
+                Console.WriteLine("Closing sim. Please open {0} before restarting.", dep.XLFILENAME);
+                Console.WriteLine("Press any key to exit." + e);
+                Console.ReadKey();
+                Environment.Exit(1);
+            }
+
+            stopPositions = new int[numberOfReels];
+            xlApp.Calculation = Excel.XlCalculation.xlCalculationManual;
+            xlFile.Activate();
+            Excel.Range range;
+            object[,] values;
+
+            range = xlApp.get_Range("InitialFG");
+            values = (object[,])range.Value2;
+
+            for (int j = 0; j < values.GetLength(0); j++)
+                initialFreeSpins.Add(Convert.ToInt32(values[j + 1, 1]));
+
+            range = xlApp.get_Range("StackSizeData");
+            values = (object[,])range.Value2;
+            for (int i = 0; i < values.GetLength(1); i++)
+            {
+                stackSizeWeights.Add(new List<int>());
+                for (int j = 0; j < values.GetLength(0); j++)
+                    stackSizeWeights[i].Add(Convert.ToInt32(values[j + 1, i + 1]));
+            }
+            range = xlApp.get_Range("SymbolsWeights");
+            values = (object[,])range.Value2;
+            for (int i = 0; i < values.GetLength(1); i++)
+            {
+                symbolWeights.Add(new List<int>());
+                for (int j = 0; j < values.GetLength(0); j++)
+                    symbolWeights[i].Add(Convert.ToInt32(values[j + 1, i + 1]));
+            }
+        }
+
+        protected override void InitializeTumbler()
+        {
+            finder = new ClusterFinder(numberOfReels, slotHeight, new PayoutDataHelper(payoutData));
+            for (int i = 3; i < dep.symbols.Length; i++)
+            {
+                payingSymbols.Add(i);
+            }
+            tumbler = new SugarTumbler(this.numberOfReels, this.slotHeight, this.EMPTY_ID, new List<string>(), this, dep);
         }
 
         public override void CalculateSpinResponse()
@@ -54,7 +112,7 @@ namespace MathSim23.Game
                 oddReelWgts = symbolWeights[2 + num - 1];
                 evenReelWgts = symbolWeights[2 + num % 2];
             }
-            screenSymbols = ComputeScreenSymbolsSR(oddReelWgts,evenReelWgts);
+            screenSymbols = ComputeScreenSymbolsSR(oddReelWgts, evenReelWgts);
             //if (randomLogRequired)
             //    dep.ADD_DETAILS(screenSymbols, IsFreeSpins());
             tumbler.SetWgts(oddReelWgts, evenReelWgts);
@@ -76,7 +134,7 @@ namespace MathSim23.Game
             totalWin = tumbler.GetWins(tumbles);
             totalWinWoCap = totalWin;
             reelStats[currentReelSet].AddReelData(totalWin);
-            int scattersOnScreen = 0;
+          //  int scattersOnScreen = 0;
             //for (int i = 0; i < slotHeight; i++)
             //{
             //    for (int j = 0; j < numberOfReels; j++)
@@ -105,15 +163,15 @@ namespace MathSim23.Game
                 basePayhits.PushPay(totalWin, 1);
                 basePayWoCaphits.PushPay(totalWinWoCap, 1);
             }
-            if (tumbler.totalScatterCount > 2)
-            {
-                if (tumbler.totalScatterCount > 7)
-                    tumbler.totalScatterCount = 7;
-                if (!IsFreeSpins())
-                    InitFreeSpins(tumbler.totalScatterCount);
-                else
-                    AwardAdditionalFreeSpins(tumbler.totalScatterCount);
-            }
+            //if (tumbler.totalScatterCount > 2)
+            //{
+            //    if (tumbler.totalScatterCount > 7)
+            //        tumbler.totalScatterCount = 7;
+            //    if (!IsFreeSpins())
+            //        InitFreeSpins(tumbler.totalScatterCount);
+            //    else
+            //        AwardAdditionalFreeSpins(tumbler.totalScatterCount);
+            //}
             if (IsFreeSpins() || initFS)
             {
                 currentFreeSpin++;
@@ -357,7 +415,7 @@ namespace MathSim23.Game
             return computedScreenSymbols;
         }
 
-        public int GetStackSize(int currentIdx, bool isTumble)
+        public override int GetStackSize(int currentIdx, bool isTumble)
         {
             WeightLog log;
             List<int> weights;

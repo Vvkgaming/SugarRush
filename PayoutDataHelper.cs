@@ -1,4 +1,5 @@
 
+using System;
 using System.Collections.Generic;
 /*
  * Vivek Sharma
@@ -47,8 +48,15 @@ namespace MathSim23
 
         public double GetPay(int id, int count, int workingLevel)
         {
-            int normCount = NormalizeSymbolCountPayIndex(count, workingLevel);
-            return payoutData[id][normCount];
+            int normCount = NormalizeSymbolCountPayIndex(Math.Min(count, 15), workingLevel);
+            try
+            {
+                return payoutData[id][normCount];
+            }
+            catch (Exception ex) {
+                Console.WriteLine("Ruko");
+                return 0;
+            }
         }
     }
 }

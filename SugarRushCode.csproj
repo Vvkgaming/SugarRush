@@ -55,6 +55,7 @@
     <Compile Include="Game\SugarRushServer.cs" />
     <Compile Include="Game\SugarRushServerDI.cs" />
     <Compile Include="Game\SugarRushServerLogs.cs" />
+    <Compile Include="Game\SugarTumbler.cs" />
     <Compile Include="IDependency.cs" />
     <Compile Include="Servers\ClusterServer.cs" />
     <Compile Include="Servers\LineServer.cs" />

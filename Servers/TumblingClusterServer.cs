@@ -1,4 +1,5 @@
 ﻿
+using MathSim23.Game;
 using System;
 using System.Collections.Generic;
 using Excel = Microsoft.Office.Interop.Excel;
@@ -18,7 +19,7 @@ namespace MathSim23
             this.dep = dep;
         }
 
-        protected Tumbler tumbler = null;
+        protected SugarTumbler tumbler = null;
         protected int EMPTY_ID = 20;
         public List<TumbleInfo> tumbles = new List<TumbleInfo>();
 
@@ -87,7 +88,7 @@ namespace MathSim23
 
         protected virtual void InitializeTumbler()
         {
-            tumbler = new Tumbler(this.numberOfReels, this.slotHeight, this.EMPTY_ID, new List<string>(), this);
+            tumbler = new SugarTumbler(this.numberOfReels, this.slotHeight, this.EMPTY_ID, new List<string>(), this, this.dep);
         }
 
         public override void CalculateSpinResponse()

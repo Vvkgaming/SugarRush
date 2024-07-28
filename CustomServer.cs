@@ -28,6 +28,11 @@ namespace MathSim23
     /// </summary>
     public class CustomServer
     {
+        public List<int> symbolsValues = new List<int>() { 3, 4, 5, 6, 7, 8, 9, 1 };
+        public virtual int GetStackSize(int currentIdx, bool isTumble)
+        {
+            return 0;
+        }
         #region /*Version 1.1*/
         protected List<double> fsThreshold = new List<double>() { };// 10, 140
         protected List<double> purchaseFsThreshold = new List<double>() { };// 10, 140
@@ -49,7 +54,7 @@ namespace MathSim23
         {
             this.dep = dep;
         }
-        protected Random rnd = new MersenneTwister();
+        public Random rnd = new MersenneTwister();
         protected LongRandom lRnd = new LongRandom();
         protected double totalWagers = 0;
         protected double totalWins = 0;
@@ -146,7 +151,7 @@ namespace MathSim23
         double[,] DeviationTables;
 
         /*Random Log Vriable*/
-        protected bool randomLogRequired = false;
+        public bool randomLogRequired = false;
 
         /*Bank Roll Variables*/
         protected long BankRoll_SessionCost = 0; //100 * (int)TotalBet[SimBetLevel];
@@ -1043,7 +1048,7 @@ namespace MathSim23
         /*
          * Method used to select index based on Given weight list
          */
-        protected virtual int GenerateWeightedRandomNumber(List<int> values, List<int> weights, out WeightLog log, int fixedValue = -1)
+        public virtual int GenerateWeightedRandomNumber(List<int> values, List<int> weights, out WeightLog log, int fixedValue = -1)
         {
             long sum = 0;
             int weightSum = 0;

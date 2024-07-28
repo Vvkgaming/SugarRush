@@ -17,6 +17,8 @@ namespace MathSim23
         public int multiplier = 0;
         public int cascades = 0;
         public int sSymbol = -1;
+        public List<List<int>> multipliers = null;
+        public List<List<int>> multipliersBeforeDroping = null;
     }
 
     public class MoveInfo
@@ -46,13 +48,15 @@ namespace MathSim23
         protected CustomServer server = null;
         public int totalScatterCount = 0;
         public int scNew = 0;
+        protected CustomServerDI dep;
 
-        public Tumbler(int numberOfReels, int slotHeight, int emptyId, List<string> symbolsNames, CustomServer server)
+        public Tumbler(int numberOfReels, int slotHeight, int emptyId, List<string> symbolsNames, CustomServer server,CustomServerDI dep)
         {
             this.numberOfReels = numberOfReels;
             this.slotHeight = slotHeight;
             this.EMTPY_ID = emptyId;
             this.server = server;
+            this.dep = dep;
         }
 
         public List<TumbleInfo> Do(bool simulationMode, List<List<int>> reelSet, bool isFreeSpins, int gameType)
