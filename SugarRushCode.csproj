@@ -52,10 +52,9 @@
     <Compile Include="Constants.cs" />
     <Compile Include="CustomServer.cs" />
     <Compile Include="CustomServerDI.cs" />
-    <Compile Include="Game\SugarRushServer.cs" />
-    <Compile Include="Game\SugarRushServerDI.cs" />
-    <Compile Include="Game\SugarRushServerLogs.cs" />
-    <Compile Include="Game\SugarTumbler.cs" />
+    <Compile Include="Game\SRT_Server.cs" />
+    <Compile Include="Game\SRT_ServerDI.cs" />
+    <Compile Include="Game\SRT_Tumbler.cs" />
     <Compile Include="IDependency.cs" />
     <Compile Include="Servers\ClusterServer.cs" />
     <Compile Include="Servers\LineServer.cs" />
@@ -87,7 +86,7 @@
   <ItemGroup>
     <None Include="App.config" />
     <None Include="packages.config" />
-    <None Include="SugarRush.xlsx" />
+    <None Include="SRT.xlsx" />
   </ItemGroup>
   <ItemGroup>
     <Content Include=".gitignore" />

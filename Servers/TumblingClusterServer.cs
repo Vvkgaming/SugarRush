@@ -1,5 +1,4 @@
 ﻿
-using MathSim23.Game;
 using System;
 using System.Collections.Generic;
 using Excel = Microsoft.Office.Interop.Excel;
@@ -19,7 +18,7 @@ namespace MathSim23
             this.dep = dep;
         }
 
-        protected SugarTumbler tumbler = null;
+        protected SRT_Tumbler tumbler = null;
         protected int EMPTY_ID = 20;
         public List<TumbleInfo> tumbles = new List<TumbleInfo>();
 
@@ -28,67 +27,18 @@ namespace MathSim23
 
         public override void ParseXLSX()
         {
-            //base.ParseXLSX();
-            reelSetsList = new List<List<List<int>>>();
-            Excel.Application xlApp = (Excel.Application)System.Runtime.InteropServices.Marshal.GetActiveObject("Excel.Application");
-            Excel._Workbook xlFile = null;
-            try
-            {
-                xlFile = xlApp.Workbooks[dep.XLFILENAME];
-            }
-            catch (System.Runtime.InteropServices.COMException e)
-            {
-                Console.WriteLine("Closing sim. Please open {0} before restarting.", dep.XLFILENAME);
-                Console.WriteLine("Press any key to exit." + e);
-                Console.ReadKey();
-                Environment.Exit(1);
-            }
+            base.ParseXLSX();
+        }
 
-            stopPositions = new int[numberOfReels];
-            xlApp.Calculation = Excel.XlCalculation.xlCalculationManual;
-            xlFile.Activate();
-            Excel.Range range;
-            object[,] values;
-            ParseReelSets(xlApp);
-            capLimit = dep.CAP_LIMIT;
-            range = xlApp.get_Range(dep.PAYTABLE_KEY);
-            ParsePayoutData(range);
-            if (!dep.NON_PAYLINES_GAME)
-            {
-                range = xlApp.get_Range(dep.PAYLINES);
-                ParsePaylines(range);
-            }
-            //Theoretical RTPs
-            range = xlApp.get_Range(dep.T_GameRTP);
-            tGameRTP = range.Value2;
-            range = xlApp.get_Range(dep.B_GameRTP);
-            tBaseWaysRTP = range.Value2;
-            range = xlApp.get_Range(dep.F_GameRTP);
-            tFreespinRTP = range.Value2;
-            range = xlApp.get_Range("tFreespinMean");
-            tFreespinMean = range.Value2;
-
-            if (dep.PAYOUT_HELPER_REQUIRED)
-            {
-                payoutDataHelper = new PayoutDataHelper(payoutData);
-            }
-
-            if (dep.BUY_FEATURE)
-                Console.WriteLine("************************************** BUY Feature **************************************");
-
-
-            if (dep.BONUS_BOOST_FEATURE)
-                Console.WriteLine("************************************** BONUS Feature **************************************");
-
-
-            if (!dep.BONUS_BOOST_FEATURE && !dep.BUY_FEATURE)
-                Console.WriteLine("************************************** Regular Game **************************************");
+        public override void InitGame(bool onRandomLog, long sampleSize)
+        {
+            base.InitGame(onRandomLog, sampleSize);
             InitializeTumbler();
         }
 
         protected virtual void InitializeTumbler()
         {
-            tumbler = new SugarTumbler(this.numberOfReels, this.slotHeight, this.EMPTY_ID, new List<string>(), this, this.dep);
+            tumbler = new SRT_Tumbler(this.numberOfReels, this.slotHeight, this.EMPTY_ID, new List<string>(), this, this.dep);
         }
 
         public override void CalculateSpinResponse()
@@ -270,7 +220,7 @@ namespace MathSim23
             if (randomLogRequired)
             {
                 dep.PUSH_CURRENT_WIN(totalWin);
-                dep.ON_NEW_ROUND(false);
+                dep.ON_NEW_ROUND();
             }
         }
     }

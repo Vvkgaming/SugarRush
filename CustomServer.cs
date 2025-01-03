@@ -29,6 +29,9 @@ namespace MathSim23
     public class CustomServer
     {
         public List<int> symbolsValues = new List<int>() { 3, 4, 5, 6, 7, 8, 9, 1 };
+        public double currentUpgradeSpins = 0;
+        public List<List<int>> upgradeWeights = new List<List<int>>();
+        public double currentUpgradeWinsCount = 0;
         public virtual int GetStackSize(int currentIdx, bool isTumble)
         {
             return 0;
@@ -96,8 +99,8 @@ namespace MathSim23
         protected double totalfsSpins = 0;
 
         //RTP and HITRATE per symbol
-        protected SymbolsDistributionStats baseDistribution;
-        protected SymbolsDistributionStats freeDistribution;
+        public SymbolsDistributionStats baseDistribution;
+        public SymbolsDistributionStats freeDistribution;
 
         //respin variables
         protected int currentRespin = -1;
@@ -216,10 +219,10 @@ namespace MathSim23
             for (int j = 0; j < values.GetLength(0); j++)
                 baseReelSelectionWeights.Add(Convert.ToInt32(values[j + 1, 1]));
 
-            range = xlApp.get_Range("FG_Reel_Selection");
-            values = (object[,])range.Value2;
-            for (int j = 0; j < values.GetLength(0); j++)
-                freeReelSelectionWeights.Add(Convert.ToInt32(values[j + 1, 1]));
+            //range = xlApp.get_Range("FG_Reel_Selection");
+            //values = (object[,])range.Value2;
+            //for (int j = 0; j < values.GetLength(0); j++)
+            //    freeReelSelectionWeights.Add(Convert.ToInt32(values[j + 1, 1]));
         }
         /**
            * Parse Excel Sheet 
@@ -861,7 +864,7 @@ namespace MathSim23
             if (randomLogRequired)
             {
                 dep.PUSH_CURRENT_WIN(totalWin);
-                dep.ON_NEW_ROUND(false);
+                dep.ON_NEW_ROUND();
             }
         }
         /*
@@ -1084,6 +1087,11 @@ namespace MathSim23
             additionalFS++;
         }
 
+        public virtual bool IsUpgradeSpins()
+        {
+            return currentUpgradeSpins > 0;
+        }
+        
         public virtual bool IsFreeSpins()
         {
             return currentFreeSpin > 0;

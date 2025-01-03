@@ -49,6 +49,7 @@ namespace MathSim23
         public int totalScatterCount = 0;
         public int scNew = 0;
         protected CustomServerDI dep;
+        public List<List<int>> multipliers=new List<List<int>>();
 
         public Tumbler(int numberOfReels, int slotHeight, int emptyId, List<string> symbolsNames, CustomServer server,CustomServerDI dep)
         {
@@ -59,7 +60,7 @@ namespace MathSim23
             this.dep = dep;
         }
 
-        public List<TumbleInfo> Do(bool simulationMode, List<List<int>> reelSet, bool isFreeSpins, int gameType)
+        public virtual List<TumbleInfo> Do(bool simulationMode, List<List<int>> reelSet, bool isFreeSpins, int gameType)
         {
             List<TumbleInfo> tumbles = new List<TumbleInfo>();
 
@@ -352,7 +353,7 @@ namespace MathSim23
             return screen;
         }
 
-        protected List<List<int>> ComputeTumbleScreenSymbols(List<List<int>> symbols, int[] stopPositions, List<List<int>> reelSet)
+        protected virtual List<List<int>> ComputeTumbleScreenSymbols(List<List<int>> symbols, int[] stopPositions, List<List<int>> reelSet)
         {
             List<int> emptySpaces = new List<int>();
 
