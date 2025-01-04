@@ -303,7 +303,7 @@ namespace MathSim23
             return screen;
         }
 
-        protected List<List<int>> RemoveWinningSymbols(List<List<int>> screenSymbols, List<WinLineInfo> lines)
+        protected virtual List<List<int>> RemoveWinningSymbols(List<List<int>> screenSymbols, List<WinLineInfo> lines)
         {
             List<List<int>> screen = Copysymbols(screenSymbols);
 

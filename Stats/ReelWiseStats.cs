@@ -20,14 +20,14 @@ namespace MathSim23
         {
             this.name = name;
             details = new ReelDetails();
-            details.scatterCounts = new List<int>() { 0, 0, 0 };
+            details.scatterCounts = new List<int>() { 0, 0, 0, 0, 0 };
         }
         public void AddReelData(double win, int scatterCount = 0)
         {
             details.hitCount++;
             if (scatterCount >= 3)
             {
-                scatterCount = Math.Min(scatterCount, 5);
+                scatterCount = Math.Min(scatterCount, 7);
                 details.scatterCounts[scatterCount - 3]++;
             }
             if (win > 0)

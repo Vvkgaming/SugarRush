@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Runtime.InteropServices;
 using Excel = Microsoft.Office.Interop.Excel;
 
 namespace MathSim23
@@ -14,6 +15,7 @@ namespace MathSim23
         private double upgradeCount = 0;
         private int maxUpgradeSpins = 3;
         private int upgradeSession = 0;
+        private List<int> initialSpins = new List<int>();
         public SRT_Server(SRT_ServerDI dep) : base(dep)
         {
             this.dep = dep;
@@ -95,6 +97,14 @@ namespace MathSim23
                 upgradeWeights.Add(new List<int>());
                 for (int j = 0; j < vertical; j++)
                     upgradeWeights[upgradeWeights.Count - 1].Add(Convert.ToInt32(values[j + 1, i + 1]));
+            }
+
+            range = xlApp.get_Range("InitialFG");
+            values = (object[,])range.Value2;
+            vertical = values.GetLength(0);
+            for (int i = 0; i < vertical; i++)
+            {
+                initialSpins.Add(Convert.ToInt32(values[i + 1, 1]));
             }
 
 
@@ -232,9 +242,12 @@ namespace MathSim23
                 }
             }
             WeightLog log;
-            ChangeReelSet(GenerateWeightedRandomNumber(null, baseReelSelectionWeights, out log) * 2);//0,2,
-            if (randomLogRequired)
-                dep.PUSH_REEL_SETS(log);//0 means no weight
+            if (!IsFreeSpins())
+                ChangeReelSet(GenerateWeightedRandomNumber(null, baseReelSelectionWeights, out log) * 2);//0,2,
+            else
+                ChangeReelSet(4);
+            //if (randomLogRequired)
+            //    dep.PUSH_REEL_SETS(log);//0 means no weight
             screenSymbols = ComputeScreenSymbols(currentReelSymbols);
             tumbles = tumbler.Do(true, reelSetsList[currentReelSet + 1], IsFreeSpins(), 1);
             if (tumbles.Count > 0)
@@ -272,6 +285,8 @@ namespace MathSim23
                 basePayhits.PushPay(totalWin, 1);
                 basePayWoCaphits.PushPay(totalWinWoCap, 1);
             }
+            //if (!IsFreeSpins())
+            //    tumbler.totalScatterCount = GenerateWeightedRandomNumber(null, new List<int>() { 918, 78, 5, 1, 1 }, out log) + 3;
             if (!IsFreeSpins())
             {
                 if (!IsUpgradeSpins() && currentUpgradeWinsCount >= upgradeWinsRequired)
@@ -290,11 +305,11 @@ namespace MathSim23
                     }
                 }
             }
-            //if (scattersOnScreen > 2)
-            //    if (!IsFreeSpins())
-            //        InitFreeSpins(scattersOnScreen);
-            //    else
-            //        AwardAdditionalFreeSpins(scattersOnScreen);
+            if (tumbler.totalScatterCount > 2)
+                if (!IsFreeSpins())
+                    InitFreeSpins(tumbler.totalScatterCount);
+                else
+                    AwardAdditionalFreeSpins(tumbler.totalScatterCount);
 
             if (IsFreeSpins() || initFS)
             {
@@ -388,6 +403,27 @@ namespace MathSim23
                 if (singleSpinWin_WoCap >= (10000 * bet))
                     hit10000x++;
             }
+        }
+
+        protected override void InitFreeSpins(int numberOfScatters)
+        {
+            numberOfScatters = Math.Min(numberOfScatters, 7);
+            initFS = true;
+            for (int reel = 0; reel < numberOfReels; reel++)
+            {
+                for (int line = 0; line < slotHeight; line++)
+                {
+                    tumbler.multipliers[reel][line] = 0;
+                }
+            }
+            currentFreeSpin = 0;
+            maxFreeSpins = initialSpins[numberOfScatters - 3];
+            freeSpinsCurrentMultiplier = 1;
+            freeSpinsTotalMultiplier = 1;
+            freeSpinCurrentWin = 0;
+            freeSpinTotalWinMultiplied = 0;
+            freeSpinsSessions++;
+            fsInitWin = totalWin;
         }
     }
 }

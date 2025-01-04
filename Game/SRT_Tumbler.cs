@@ -34,7 +34,8 @@ namespace MathSim23
             {
                 for (int line = 0; line < slotHeight; line++)
                 {
-                    multipliers[reel][line] = 0;
+                    if (!server.IsFreeSpins())
+                        multipliers[reel][line] = 0;
                     if (server.screenSymbols[reel][line] == 1)
                     {
                         totalScatterCount++;
@@ -49,11 +50,11 @@ namespace MathSim23
             int tumbleNo = 0;
             while (tumble)
             {
-                if (tumbleNo==0 && !server.IsFreeSpins() && server.IsUpgradeSpins())
+                if (tumbleNo == 0 && !server.IsFreeSpins() && server.IsUpgradeSpins())
                 {
                     WeightLog log;
                     int symCount = server.GenerateWeightedRandomNumber(server.upgradeWeights[2], server.upgradeWeights[3], out log);
-                    int conversionSymbol= server.GenerateWeightedRandomNumber(server.upgradeWeights[4], server.upgradeWeights[5], out log);
+                    int conversionSymbol = server.GenerateWeightedRandomNumber(server.upgradeWeights[4], server.upgradeWeights[5], out log);
                     //for(int )
                     //Do Upgrade Spins things
                     for (int i = 0; i < numberOfReels; i++)
@@ -101,6 +102,31 @@ namespace MathSim23
         }
 
 
+        protected override List<List<int>> RemoveWinningSymbols(List<List<int>> screenSymbols, List<WinLineInfo> lines)
+        {
+            List<List<int>> screen = Copysymbols(screenSymbols);
+
+            for (int i = 0; i < lines.Count; i++)
+            {
+                WinLineInfo winLine = lines[i];
+                for (int p = 0; p < winLine.Positions.Length; p++)
+                {
+                    int position = winLine.Positions[p];
+                    int reel = position / numberOfReels;
+                    int line = position % numberOfReels;
+                    screen[line][reel] = EMTPY_ID;
+                    if (multipliers[line][reel] == 0)
+                        multipliers[line][reel] = 1;
+                    else
+                    {
+                        multipliers[line][reel] *= 2;
+                        multipliers[line][reel] = Math.Min(multipliers[line][reel], 128);
+                    }
+                }
+            }
+
+            return screen;
+        }
         protected override List<List<int>> ComputeTumbleScreenSymbols(List<List<int>> symbols, int[] stopPositions, List<List<int>> reelSet)
         {
             List<int> emptySpaces = new List<int>();
