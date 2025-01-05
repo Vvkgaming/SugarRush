@@ -89,6 +89,16 @@ namespace MathSim23
                     upgradeWeights[i].Add(Convert.ToInt32(values[j + 1, 1 + i]));
             }
 
+
+            for (int i = 0; i < (fsThreshold.Count + 1); i++)
+            {
+                range = xlApp.get_Range("FG_Reel_Selection" + i);
+                values = (object[,])range.Value2;
+                freeReelSelectionWeights.Add(new List<int>());
+                for (int j = 0; j < values.GetLength(0); j++)
+                    freeReelSelectionWeights[i].Add(Convert.ToInt32(values[j + 1, 1]));
+            }
+
             range = xlApp.get_Range("UpgradeSymbolsCount");
             values = (object[,])range.Value2;
             vertical = values.GetLength(0);
@@ -125,6 +135,7 @@ namespace MathSim23
         protected override void InitializeTumbler()
         {
             tumbler = new SRT_Tumbler(this.numberOfReels, this.slotHeight, this.EMPTY_ID, new List<string>(), this, this.dep);
+            fsThreshold = new List<double>() { 15, 100 };
         }
 
         public override void DebugLogSheet(long sampleSize, string diffs)
@@ -245,7 +256,10 @@ namespace MathSim23
             if (!IsFreeSpins())
                 ChangeReelSet(GenerateWeightedRandomNumber(null, baseReelSelectionWeights, out log) * 2);//0,2,
             else
-                ChangeReelSet(4);
+            {
+                int index = GetFSSelectionIndex(fsThreshold);
+                ChangeReelSet(4 + GenerateWeightedRandomNumber(null, freeReelSelectionWeights[index], out log) * 2);
+            }
             //if (randomLogRequired)
             //    dep.PUSH_REEL_SETS(log);//0 means no weight
             screenSymbols = ComputeScreenSymbols(currentReelSymbols);
@@ -286,7 +300,7 @@ namespace MathSim23
                 basePayWoCaphits.PushPay(totalWinWoCap, 1);
             }
             //if (!IsFreeSpins())
-            //    tumbler.totalScatterCount = GenerateWeightedRandomNumber(null, new List<int>() { 918, 78, 5, 1, 1 }, out log) + 3;
+            //    tumbler.totalScatterCount = GenerateWeightedRandomNumber(null, new List<int>() { 921, 73, 5, 1, 1 }, out log) + 3;
             if (!IsFreeSpins())
             {
                 if (!IsUpgradeSpins() && currentUpgradeWinsCount >= upgradeWinsRequired)
@@ -424,6 +438,13 @@ namespace MathSim23
             freeSpinTotalWinMultiplied = 0;
             freeSpinsSessions++;
             fsInitWin = totalWin;
+        }
+
+        protected override void AwardAdditionalFreeSpins(int numberOfScatters)
+        {
+            numberOfScatters = Math.Min(numberOfScatters, 7);
+            maxFreeSpins += initialSpins[numberOfScatters - 3];
+            additionalFS++;
         }
     }
 }

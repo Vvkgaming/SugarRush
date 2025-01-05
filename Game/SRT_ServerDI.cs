@@ -78,7 +78,7 @@ namespace MathSim23
         {
             get
             {
-                return new string[] { "BG1", "BGT1", "BG2", "BGT2" , "FG1", "FGT1" };
+                return new string[] { "BG1", "BGT1", "BG2", "BGT2", "FG1", "FGT1", "FG2", "FGT2", "FG3", "FGT3" };
             }
         }
 
@@ -95,7 +95,7 @@ namespace MathSim23
         {
             get
             {
-                return 50000;
+                return 25000;
             }
         }
 

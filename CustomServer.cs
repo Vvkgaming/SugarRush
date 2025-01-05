@@ -43,7 +43,7 @@ namespace MathSim23
 
         #region /*Version 1.2*/
         protected List<int> baseReelSelectionWeights = new List<int>();
-        protected List<int> freeReelSelectionWeights = new List<int>();
+        protected List<List<int>> freeReelSelectionWeights = new List<List<int>>();
         protected double totalSCWins = 0;
         #endregion
         //Keep it private to make sure in drived class we can have more dependecnies variable dep.

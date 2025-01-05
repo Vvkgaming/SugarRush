@@ -120,7 +120,7 @@ namespace MathSim23
                     else
                     {
                         multipliers[line][reel] *= 2;
-                        multipliers[line][reel] = Math.Min(multipliers[line][reel], 128);
+                        multipliers[line][reel] = Math.Min(multipliers[line][reel], 1024);
                     }
                 }
             }
