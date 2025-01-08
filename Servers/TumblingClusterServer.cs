@@ -150,39 +150,6 @@ namespace MathSim23
                 totalPayWoCapHits.PushPay(singleSpinWin_WoCap, 1);
                 if (singleSpinWin > 0)
                     MLHFCount++;
-                //record Play Time session data
-                if (currentSession_Time < SessionData_NumRuns)
-                {
-                    if (currentBankRoll_Time >= bet)
-                    {
-                        currentBankRoll_Time += (int)totalWin - bet;
-                        numGamesPlayed_Time++;
-                    }
-                    else
-                    {
-                        SessionData_Time.Add(numGamesPlayed_Time);
-                        numGamesPlayed_Time = 1;
-                        currentBankRoll_Time = BankRoll_PlayTime + (int)singleSpinWin - bet;
-                        currentSession_Time++;
-                    }
-                }
-
-                //record Session Cost data
-                if (currentSession_Cost < SessionData_NumRuns)
-                {
-                    if (numGamesPlayed_Cost < SessionCost_NumSpins)
-                    {
-                        numGamesPlayed_Cost++;
-                        currentBankRoll_Cost += (int)singleSpinWin - bet;
-                    }
-                    else
-                    {
-                        SessionData_Cost.Add(BankRoll_SessionCost - currentBankRoll_Cost);
-                        numGamesPlayed_Cost = 1;
-                        currentBankRoll_Cost = BankRoll_SessionCost + (int)singleSpinWin - bet;
-                        currentSession_Cost++;
-                    }
-                }
             }
             if (singleSpinWin_WoCap > maxPossibleWin)
             {

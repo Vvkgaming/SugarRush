@@ -156,20 +156,6 @@ namespace MathSim23
         /*Random Log Vriable*/
         public bool randomLogRequired = false;
 
-        /*Bank Roll Variables*/
-        protected long BankRoll_SessionCost = 0; //100 * (int)TotalBet[SimBetLevel];
-        protected long BankRoll_PlayTime = 0; //50 * (int)TotalBet[SimBetLevel];
-        protected long SessionData_NumRuns = 100000;
-        protected long SessionCost_NumSpins = 100;
-        protected long currentBankRoll_Time = 0;
-        protected long currentBankRoll_Cost = 0;
-        protected long numGamesPlayed_Time = 0;
-        protected long numGamesPlayed_Cost = 0;
-        protected long currentSession_Time = 0;
-        protected long currentSession_Cost = 0;
-        protected List<double> SessionData_Cost = new List<double>();
-        protected List<double> SessionData_Time = new List<double>();
-
         //ReelWise Stats
         protected List<ReelWiseStats> reelStats = new List<ReelWiseStats>();
         /**Cap Variables**/
@@ -540,10 +526,6 @@ namespace MathSim23
             outFile.WriteLine("99% VI: {0:n5}", StdDev_All * Z_99);
             outFile.WriteLine();
 
-            outFile.WriteLine("Median Play Time: {0:n0}", Statistics.Median(SessionData_Time));
-            outFile.WriteLine("Median Session Cost: {0:n0}", Statistics.Median(SessionData_Cost));
-            outFile.WriteLine();
-
             outFile.WriteLine("Base Game -  RTP: {0:p5}", TotalPays_BGLines.Sum() / ((double)sampleSize * bet));
             if (tBaseWaysRTP < CI_BGWays[0] || tBaseWaysRTP > CI_BGWays[1])
                 outFile.WriteLine("FAILED: ({0:n5}, {1:n5}); tRTP = {2:n5}", CI_BGWays[0], CI_BGWays[1], tBaseWaysRTP);
@@ -640,17 +622,12 @@ namespace MathSim23
          */
         public virtual void InitGame(bool onRandomLog, long sampleSize)
         {
-            SessionData_NumRuns = sampleSize;
             randomLogRequired = onRandomLog;
             symbolsNames = dep.symbols;
             slotHeight = dep.REEL_HEIGHT;
             numberOfReels = dep.TOTAL_REELS;
             lines = dep.TOTAL_LINES * (dep.LINE_TYPE == LINES_EVALUATION_TYPE.Both ? 2 : 1);
             bet = dep.BET;
-            BankRoll_PlayTime = 50 * bet;
-            BankRoll_SessionCost = 100 * bet;
-            currentBankRoll_Time = BankRoll_PlayTime;
-            currentBankRoll_Cost = BankRoll_SessionCost;
             DeviationTables = new double[HandlePulls.Count(), 4];
             TotalPays_All = new RunningStats(bet, dep);
             TotalPays_BGLines = new RunningStats(bet, dep);
@@ -790,39 +767,6 @@ namespace MathSim23
                 totalPayWoCapHits.PushPay(singleSpinWin_WoCap, 1);
                 if (singleSpinWin > 0)
                     MLHFCount++;
-                //record Play Time session data
-                if (currentSession_Time < SessionData_NumRuns)
-                {
-                    if (currentBankRoll_Time >= bet)
-                    {
-                        currentBankRoll_Time += (int)totalWin - bet;
-                        numGamesPlayed_Time++;
-                    }
-                    else
-                    {
-                        SessionData_Time.Add(numGamesPlayed_Time);
-                        numGamesPlayed_Time = 1;
-                        currentBankRoll_Time = BankRoll_PlayTime + (int)singleSpinWin - bet;
-                        currentSession_Time++;
-                    }
-                }
-
-                //record Session Cost data
-                if (currentSession_Cost < SessionData_NumRuns)
-                {
-                    if (numGamesPlayed_Cost < SessionCost_NumSpins)
-                    {
-                        numGamesPlayed_Cost++;
-                        currentBankRoll_Cost += (int)singleSpinWin - bet;
-                    }
-                    else
-                    {
-                        SessionData_Cost.Add(BankRoll_SessionCost - currentBankRoll_Cost);
-                        numGamesPlayed_Cost = 1;
-                        currentBankRoll_Cost = BankRoll_SessionCost + (int)singleSpinWin - bet;
-                        currentSession_Cost++;
-                    }
-                }
             }
             if (singleSpinWin_WoCap > maxPossibleWin)
             {
