@@ -10,12 +10,15 @@ namespace MathSim23
 {
     public class SRT_Server : TumblingClusterServer
     {
+        private List<List<int>> buySCDetails = new List<List<int>>();
+        private List<List<int>> buyReelWeights = new List<List<int>>();
         private SRT_ServerDI dep;
         private int upgradeWinsRequired = 0;
         private double upgradeCount = 0;
         private int maxUpgradeSpins = 3;
         private int upgradeSession = 0;
         private List<int> initialSpins = new List<int>();
+        private List<int> buyScWeights = new List<int>();
         public SRT_Server(SRT_ServerDI dep) : base(dep)
         {
             this.dep = dep;
@@ -109,6 +112,39 @@ namespace MathSim23
                     upgradeWeights[upgradeWeights.Count - 1].Add(Convert.ToInt32(values[j + 1, i + 1]));
             }
 
+            range = xlApp.get_Range("BuyReelSelection");
+            values = (object[,])range.Value2;
+            vertical = values.GetLength(0);
+            int horizontal = values.GetLength(1);
+            for (int i = 0; i < horizontal; i++)
+            {
+                buyReelWeights.Add(new List<int>());
+                for (int j = 0; j < vertical; j++)
+                    buyReelWeights[buyReelWeights.Count - 1].Add(Convert.ToInt32(values[j + 1, i + 1]));
+            }
+
+
+            range = xlApp.get_Range("Buy_SC_Pattern");
+            values = (object[,])range.Value2;
+            vertical = values.GetLength(0);
+            horizontal = values.GetLength(1);
+            for (int i = 0; i < vertical; i++)
+            {
+                buySCDetails.Add(new List<int>());
+                for (int j = 0; j < horizontal; j++)
+                    buySCDetails[buySCDetails.Count - 1].Add(Convert.ToInt32(values[i + 1, j + 1]));
+            }
+
+            range = xlApp.get_Range("BuySCWeights");
+            values = (object[,])range.Value2;
+            vertical = values.GetLength(0);
+            for (int i = 0; i < vertical; i++)
+            {
+                buyScWeights.Add(Convert.ToInt32(values[i + 1, 1]));
+            }
+
+
+
             range = xlApp.get_Range("InitialFG");
             values = (object[,])range.Value2;
             vertical = values.GetLength(0);
@@ -136,6 +172,7 @@ namespace MathSim23
         {
             tumbler = new SRT_Tumbler(this.numberOfReels, this.slotHeight, this.EMPTY_ID, new List<string>(), this, this.dep);
             fsThreshold = new List<double>() { 15, 100 };
+            purchaseFsThreshold = new List<double>() { 15, 96};//10, 95
         }
 
         public override void DebugLogSheet(long sampleSize, string diffs)
@@ -253,16 +290,34 @@ namespace MathSim23
                 }
             }
             WeightLog log;
-            if (!IsFreeSpins())
-                ChangeReelSet(GenerateWeightedRandomNumber(null, baseReelSelectionWeights, out log) * 2);//0,2,
+            if (isBonusBoostOn)
+            {
+                isBonusBoostOn = false;
+                ChangeReelSet(12);
+                screenSymbols = ComputeScreenSymbols(currentReelSymbols);
+                List<int> fgPattern = buySCDetails[GenerateWeightedRandomNumber(null, buyScWeights, out log)];
+                for (int i = 0; i < numberOfReels; i++)
+                {
+                    if (fgPattern[i] == 1)
+                    {
+                        int rndHgt = rnd.Next(0, slotHeight);
+                        screenSymbols[i][rndHgt] = 1;
+                    }
+                }
+            }
             else
             {
-                int index = GetFSSelectionIndex(fsThreshold);
-                ChangeReelSet(4 + GenerateWeightedRandomNumber(null, freeReelSelectionWeights[index], out log) * 2);
+                if (!IsFreeSpins())
+                    ChangeReelSet(GenerateWeightedRandomNumber(null, baseReelSelectionWeights, out log) * 2);//0,2,
+                else
+                {
+                    int index = GetFSSelectionIndex(isBuyFeatureOn ? purchaseFsThreshold : fsThreshold);
+                    ChangeReelSet(4 + GenerateWeightedRandomNumber(null, isBuyFeatureOn ? buyReelWeights[index] : freeReelSelectionWeights[index], out log) * 2);
+                }
+                screenSymbols = ComputeScreenSymbols(currentReelSymbols);
             }
             //if (randomLogRequired)
             //    dep.PUSH_REEL_SETS(log);//0 means no weight
-            screenSymbols = ComputeScreenSymbols(currentReelSymbols);
             tumbles = tumbler.Do(true, reelSetsList[currentReelSet + 1], IsFreeSpins(), 1);
             if (tumbles.Count > 0)
             {

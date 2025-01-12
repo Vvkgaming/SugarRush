@@ -178,7 +178,7 @@ namespace MathSim23
         {
             get
             {
-                return false;
+                return true;
             }
         }
         public virtual bool BONUS_BOOST_FEATURE

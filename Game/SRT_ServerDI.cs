@@ -8,7 +8,7 @@ namespace MathSim23
         {
             get
             {
-                return "SRT.xlsx";
+                return "SRT_V2.0.xlsx";
             }
         }
 
@@ -78,7 +78,7 @@ namespace MathSim23
         {
             get
             {
-                return new string[] { "BG1", "BGT1", "BG2", "BGT2", "FG1", "FGT1", "FG2", "FGT2", "FG3", "FGT3" };
+                return new string[] { "BG1", "BGT1", "BG2", "BGT2", "FG1", "FGT1", "FG2", "FGT2", "FG3", "FGT3","BuyFG", "BuyFGT", "BuyBG","BuyBGT"};
             }
         }
 
@@ -103,7 +103,7 @@ namespace MathSim23
         {
             get
             {
-                return false;
+                return true;
             }
         }
     }
