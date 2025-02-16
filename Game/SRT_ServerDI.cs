@@ -1,5 +1,7 @@
 ﻿
 
+using System;
+
 namespace MathSim23
 {
     public class SRT_ServerDI : CustomServerDI
@@ -103,8 +105,10 @@ namespace MathSim23
         {
             get
             {
-                return true;
+                return false;
             }
         }
+        public Action<bool, WeightLog, int, int> ON_SYMBOLS_DRAWN;
+
     }
 }

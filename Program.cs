@@ -24,12 +24,12 @@ namespace MathSim23
             {
                 #region Game Specific Changes
                 //TODO need to change Classes name from Game related Classes
-                bool randomLogRequired = false;
+                bool randomLogRequired = true;
                 SRT_ServerDI dep = new SRT_ServerDI();
                 RandomLogManager rndManager = null;
                 if (randomLogRequired)
                 {
-                    rndManager = new RandomLogManager(dep);
+                    rndManager = new SRT_RandomLogs(dep);
                     rndManager.Initialization();
                 }
                 SRT_Server server = new SRT_Server(dep);

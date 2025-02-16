@@ -238,8 +238,8 @@ namespace MathSim23
                 for (int j = 0; j < screenSymbols[i].Count; j++)
                 {
                     int currentIdx = GenerateWeightedRandomNumber(null, reelSymbolsList[i], out log);
-                    //if (randomLogRequired)
-                    //    dep.ON_SYMBOLS_DRAWN(!IsFreeSpins(), log, i, j);
+                    if (randomLogRequired)
+                        dep.ON_SYMBOLS_DRAWN(!IsFreeSpins(), log, i, j);
                     computedScreenSymbols[i].Add(currentIdx == 0 ? 1 : currentIdx + 2);
                 }
             }
@@ -316,8 +316,8 @@ namespace MathSim23
                 }
                 screenSymbols = ComputeScreenSymbols(currentReelSymbols);
             }
-            //if (randomLogRequired)
-            //    dep.PUSH_REEL_SETS(log);//0 means no weight
+            if (randomLogRequired)
+                dep.PUSH_REEL_SETS(log);//0 means no weight
             tumbles = tumbler.Do(true, reelSetsList[currentReelSet + 1], IsFreeSpins(), 1);
             if (tumbles.Count > 0)
             {
@@ -359,7 +359,9 @@ namespace MathSim23
             if (!IsFreeSpins())
             {
                 if (!IsUpgradeSpins() && currentUpgradeWinsCount >= upgradeWinsRequired)
+                {
                     SetUpgradeSpins();
+                }
                 else
                 {
                     if (IsUpgradeSpins())

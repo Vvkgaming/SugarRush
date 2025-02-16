@@ -52,6 +52,7 @@
     <Compile Include="Constants.cs" />
     <Compile Include="CustomServer.cs" />
     <Compile Include="CustomServerDI.cs" />
+    <Compile Include="Game\SRT_RandomLogs.cs" />
     <Compile Include="Game\SRT_Server.cs" />
     <Compile Include="Game\SRT_ServerDI.cs" />
     <Compile Include="Game\SRT_Tumbler.cs" />
