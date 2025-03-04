@@ -198,6 +198,11 @@ namespace MathSim23
         public Action ON_NEW_ROUND;
         public Action<List<List<int>>, bool> ADD_DETAILS;
         public Action<int, WeightLog> ADD_MYSTERY_DETAILS;
+        public Action<WeightLog> UpgradeAciveCondition;
+        public Action<WeightLog> UpgradeCount;
+        public Action<WeightLog> UpgradeTargetSymbol;
+        public Action<bool, WeightLog, int, int> ON_SYMBOLS_DRAWN;
+        public Action<bool, WeightLog, int, int> ON_TUMBLESYMBOLS_DRAWN;
         //TODO Add game specific Events Here 
         #endregion
     }

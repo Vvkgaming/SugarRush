@@ -30,6 +30,7 @@ namespace MathSim23
     {
         public List<int> symbolsValues = new List<int>() { 3, 4, 5, 6, 7, 8, 9, 1 };
         public double currentUpgradeSpins = 0;
+        public int maxUpgradeSpins = 3;
         public List<List<int>> upgradeWeights = new List<List<int>>();
         public double currentUpgradeWinsCount = 0;
         public virtual int GetStackSize(int currentIdx, bool isTumble)
@@ -1039,6 +1040,11 @@ namespace MathSim23
         public virtual bool IsFreeSpins()
         {
             return currentFreeSpin > 0;
+        }
+
+        public virtual void ResetUpgradeSpins()
+        {
+
         }
 
         protected virtual bool IsLastFreeSpin()

@@ -28,7 +28,9 @@ namespace MathSim23
         /// </summary>
         GD_MysteryIndex,
         GD_MysteryName,
-        Mystery
+        UpgradeCondition,
+        UpgradeCount,
+        UpgradeTarget
     }
 
 }

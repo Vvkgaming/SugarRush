@@ -15,7 +15,6 @@ namespace MathSim23
         private SRT_ServerDI dep;
         private int upgradeWinsRequired = 0;
         private double upgradeCount = 0;
-        private int maxUpgradeSpins = 3;
         private int upgradeSession = 0;
         private List<int> initialSpins = new List<int>();
         private List<int> buyScWeights = new List<int>();
@@ -36,6 +35,16 @@ namespace MathSim23
             currentUpgradeWinsCount = 0;
             maxUpgradeSpins = 3;
             upgradeSession++;
+        }
+
+        public override void ResetUpgradeSpins()
+        {
+            WeightLog log;
+            currentUpgradeSpins = 0;
+            currentUpgradeWinsCount = 0;
+            upgradeWinsRequired = GenerateWeightedRandomNumber(upgradeWeights[0], upgradeWeights[1], out log);
+            if (randomLogRequired)
+                dep.UpgradeAciveCondition(log);
         }
 
         protected override void ParseReelSets(Excel.Application xlApp)
@@ -369,9 +378,7 @@ namespace MathSim23
                         currentUpgradeSpins++;
                         if (IsLastUpgradeSpins())
                         {
-                            currentUpgradeSpins = 0;
-                            currentUpgradeWinsCount = 0;
-                            upgradeWinsRequired = GenerateWeightedRandomNumber(upgradeWeights[0], upgradeWeights[1], out log);
+                            Console.WriteLine(log);
                         }
                     }
                 }

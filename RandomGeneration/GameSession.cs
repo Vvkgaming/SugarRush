@@ -12,6 +12,8 @@ namespace MathSim23
     {
         public double totalWin;
         public List<GameRound> rounds;
+        public List<string> tumblePosBG;
+        public List<string> tumblePosFG;
     }
     public struct GameRound
     {
@@ -20,8 +22,9 @@ namespace MathSim23
         public string reelSetWeight;//if no weight then simply assign reelset value
         public double win;
         public StringBuilder screenSymbols;
-        public string mysteryDetails;
-        public int mysteryIndex;
+        public string upgradeConditionWeights;
+        public string upgradeCountWeights;
+        public string upgradeTargetWeights;
     }
 
     public struct SessionLogDetails

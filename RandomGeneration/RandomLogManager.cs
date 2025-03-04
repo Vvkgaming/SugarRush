@@ -83,7 +83,7 @@ namespace MathSim23
         /// <param name="screenSymbols"></param>
         protected virtual void AddScreenDetails(List<List<int>> screenSymbols, bool isFreeSpin)
         {
-           // gameRound.screenSymbols.Append("{\n");
+            // gameRound.screenSymbols.Append("{\n");
             ScreenSymbolsDetails(screenSymbols);
             AddTypeDetails(isFreeSpin);
         }
@@ -131,7 +131,7 @@ namespace MathSim23
         {
             gameRound.win = win;
             gameSession.totalWin += win;
-           // gameRound.screenSymbols.Append("\n}");
+            // gameRound.screenSymbols.Append("\n}");
         }
         private void StartNewSession()
         {
@@ -141,6 +141,8 @@ namespace MathSim23
             }
             gameSession = new GameSession();
             gameSession.totalWin = 0;
+            gameSession.tumblePosBG = new List<string>();
+            gameSession.tumblePosFG = new List<string>();
             gameSession.rounds = new List<GameRound>();
             StartNewRound();
         }

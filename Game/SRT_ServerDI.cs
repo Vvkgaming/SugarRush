@@ -108,7 +108,6 @@ namespace MathSim23
                 return false;
             }
         }
-        public Action<bool, WeightLog, int, int> ON_SYMBOLS_DRAWN;
 
     }
 }

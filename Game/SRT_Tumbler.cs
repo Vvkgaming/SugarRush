@@ -52,16 +52,21 @@ namespace MathSim23
             {
                 if (tumbleNo == 0 && !server.IsFreeSpins() && server.IsUpgradeSpins())
                 {
-                    WeightLog log;
+                    WeightLog log, log1;
                     int symCount = server.GenerateWeightedRandomNumber(server.upgradeWeights[2], server.upgradeWeights[3], out log);
-                    int conversionSymbol = server.GenerateWeightedRandomNumber(server.upgradeWeights[4], server.upgradeWeights[5], out log);
+                    int conversionSymbol = server.GenerateWeightedRandomNumber(server.upgradeWeights[4], server.upgradeWeights[5], out log1);
+                    if (server.randomLogRequired)
+                    {
+                        dep.UpgradeCount(log);
+                        dep.UpgradeTargetSymbol(log1);
+                    }
                     //for(int )
                     //Do Upgrade Spins things
                     for (int i = 0; i < numberOfReels; i++)
                     {
                         for (int j = 0; j < slotHeight; j++)
                         {
-                            if (server.screenSymbols[i][j] >= (9 - symCount) && server.screenSymbols[i][j] <= 9)
+                            if (server.screenSymbols[i][j] > (9 - symCount) && server.screenSymbols[i][j] <= 9)
                                 server.screenSymbols[i][j] = conversionSymbol;
                         }
                     }
@@ -88,6 +93,13 @@ namespace MathSim23
                 if (tumble)
                     tumbles.Add(tumbleInfo);
                 tumbleNo++;
+                if (!server.IsFreeSpins() && server.IsUpgradeSpins())
+                {
+                    if((server.currentUpgradeSpins+1) > server.maxUpgradeSpins)
+                    {
+                        server.ResetUpgradeSpins();
+                    }
+                }
                 if (server.randomLogRequired)
                 {
                     //if (!tumble)
@@ -156,8 +168,8 @@ namespace MathSim23
                     //TODO need to pick symbp
                     int val = server.GenerateWeightedRandomNumber(null, reelSet[reel], out log);
                     int newSymbol = val == 0 ? 1 : val + 2;
-                    //if (server.randomLogRequired)
-                    //    dep.ON_SYMBOLS_DRAWN(!server.IsFreeSpins(), log, reel, totalNew - toAdd - 1);
+                    if (server.randomLogRequired)
+                        dep.ON_TUMBLESYMBOLS_DRAWN(!server.IsFreeSpins(), log, reel, totalNew - toAdd - 1);
                     screen[reel].Add(newSymbol);
                     if (newSymbol == 1)
                     {
