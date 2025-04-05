@@ -27,6 +27,7 @@ namespace MathSim23
         protected void UpgradeCount(WeightLog log)
         {
             gameRound.upgradeCountWeights = log.picked + seperators[0] + log.total;
+            gameRound.isUpgradeHappen = true;
         }
 
 
@@ -41,6 +42,7 @@ namespace MathSim23
             gameRound.upgradeCountWeights = "";
             gameRound.upgradeConditionWeights = "";
             gameRound.upgradeTargetWeights = "";
+            gameRound.isUpgradeHappen = false;
             for (int i = 0; i < gameSession.tumblePosBG.Count; i++)
             {
                 gameRound.baseStopPositions.Add(gameSession.tumblePosBG[i]);

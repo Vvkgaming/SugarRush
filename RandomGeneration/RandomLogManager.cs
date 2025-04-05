@@ -100,7 +100,7 @@ namespace MathSim23
             gameRound.screenSymbols.Append('"');
             gameRound.screenSymbols.Append(":");
             gameRound.screenSymbols.Append('"');
-            gameRound.screenSymbols.Append(isFreeSpin ? "F" : "B");
+            gameRound.screenSymbols.Append(gameRound.isUpgradeHappen?"U":(isFreeSpin ? "F" : "B"));
             gameRound.screenSymbols.Append('"');
         }
 

@@ -17,6 +17,7 @@ namespace MathSim23
     }
     public struct GameRound
     {
+        public bool isUpgradeHappen;
         public List<string> baseStopPositions;
         public List<string> freeStopPositions;
         public string reelSetWeight;//if no weight then simply assign reelset value

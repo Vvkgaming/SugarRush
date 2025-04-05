@@ -14,6 +14,14 @@ namespace MathSim23
             }
         }
 
+        public virtual bool UPGRADEFEATURE
+        {
+            get
+            {
+                return false;
+            }
+        }
+
         public override bool NON_PAYLINES_GAME
         {
             get

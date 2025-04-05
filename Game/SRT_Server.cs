@@ -174,14 +174,14 @@ namespace MathSim23
             }
 
             WeightLog log;
-            upgradeWinsRequired = GenerateWeightedRandomNumber(upgradeWeights[0], upgradeWeights[1], out log);
+            upgradeWinsRequired =  dep.UPGRADEFEATURE ? 0 : GenerateWeightedRandomNumber(upgradeWeights[0], upgradeWeights[1], out log);
         }
 
         protected override void InitializeTumbler()
         {
             tumbler = new SRT_Tumbler(this.numberOfReels, this.slotHeight, this.EMPTY_ID, new List<string>(), this, this.dep);
             fsThreshold = new List<double>() { 15, 100 };
-            purchaseFsThreshold = new List<double>() { 15, 96};//10, 95
+            purchaseFsThreshold = new List<double>() { 15, 96 };//10, 95
         }
 
         public override void DebugLogSheet(long sampleSize, string diffs)
@@ -281,11 +281,11 @@ namespace MathSim23
                 isBonusBoostOn = true;
                 isBuyFeatureOn = dep.BUY_FEATURE;
             }
-            if (!IsFreeSpins())
+            if (!IsFreeSpins() && !IsUpgradeSpins())
             {
                 totalNumberOfSpinsSIMULATEDinBasegame++;
             }
-            if (!IsFreeSpins())
+            if (!IsFreeSpins() && !IsUpgradeSpins())
             {
                 totalWagers += bet * (isBuyFeatureOn ? buyFeatureBetMultiplier : 1);
                 singleSpinWin = 0;
@@ -376,10 +376,11 @@ namespace MathSim23
                     if (IsUpgradeSpins())
                     {
                         currentUpgradeSpins++;
-                        if (IsLastUpgradeSpins())
-                        {
-                            Console.WriteLine(log);
-                        }
+                    }
+                    else
+                    {
+                        if (dep.UPGRADEFEATURE)
+                            upgradeWinsRequired = 0;
                     }
                 }
             }

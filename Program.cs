@@ -50,7 +50,7 @@ namespace MathSim23
                     {
                         spinCounter++;
                         server.CalculateSpinResponse();
-                        if (server.IsFreeSpins())
+                        if (server.IsFreeSpins() || server.IsUpgradeSpins())
                         {
                             i--;
                             continue;
