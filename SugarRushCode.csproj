@@ -89,6 +89,7 @@
     <None Include="packages.config" />
     <None Include="SRT.xlsx" />
     <None Include="SRT_V2.0.xlsx" />
+    <None Include="SRT_V3.0.xlsx" />
   </ItemGroup>
   <ItemGroup>
     <Content Include=".gitignore" />

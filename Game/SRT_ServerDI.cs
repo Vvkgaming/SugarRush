@@ -10,7 +10,7 @@ namespace MathSim23
         {
             get
             {
-                return "SRT_V2.0.xlsx";
+                return "SRT_V3.0.xlsx";
             }
         }
 
